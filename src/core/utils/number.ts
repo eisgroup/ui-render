@@ -284,3 +284,54 @@ export function numberSeparators (locale: string): NumberSeparators {
 export function withDecimalSeparator (text: string, locale?: string): string {
 	return locale ? text.replace('.', numberSeparators(locale).decimal) : text
 }
+
+/**
+ * The symbols the widget has always shown for these currencies, in every locale. They stay as they were: `Intl`
+ * would write `US$` for a dollar in `en-GB` and `€` after the number in `de-DE`.
+ */
+const LEGACY_CURRENCY_SYMBOLS: Readonly<Record<string, string>> = Object.freeze({ USD: '$', EUR: '€', GBP: '£' })
+
+/** The locale a currency's symbol is read in when the host gives none: the one the legacy symbols come from. */
+const DEFAULT_SYMBOL_LOCALE = 'en-US'
+
+/** What `Intl` says of a currency in a locale, read once: its symbol, or `undefined` for a code it cannot read. */
+type CurrencyFacts = { symbol?: string, digits?: number }
+
+const currencyFactsByLocale = new Map<string, CurrencyFacts>()
+
+function currencyFacts (code: string, locale: string | undefined): CurrencyFacts {
+	const key = `${locale}|${code}`
+	let facts = currencyFactsByLocale.get(key)
+	if (!facts) {
+		facts = {}
+		try {
+			const format = new Intl.NumberFormat(locale || DEFAULT_SYMBOL_LOCALE, { style: 'currency', currency: code, currencyDisplay: 'symbol' })
+			const part = format.formatToParts(0).find(({ type }) => type === 'currency')
+			facts = { symbol: part && part.value, digits: format.resolvedOptions().maximumFractionDigits }
+		} catch {
+			// No currency code as `Intl` reads one (it throws a RangeError on `US` or `$`): the code is shown as it is.
+		}
+		currencyFactsByLocale.set(key, facts)
+	}
+	return facts
+}
+
+/**
+ * The symbol the widget shows for the currency `code` in `locale`: `$`, `€` and `£` as always, and for any other
+ * code the one `Intl` writes in `locale` (`en-US` without one): `￥` for `JPY` in `ja-JP`, `¥` in `en-US`, `CA$` for
+ * `CAD`. A code `Intl` cannot read is its own symbol; no code is none.
+ */
+export function currencySymbol (code: unknown, locale?: string): string | undefined {
+	if (typeof code !== 'string' || !code) return undefined
+	if (LEGACY_CURRENCY_SYMBOLS[code]) return LEGACY_CURRENCY_SYMBOLS[code]
+	return currencyFacts(code, locale).symbol || code
+}
+
+/**
+ * The count of fraction digits the currency `code` is written with, its minor units: 2 for `USD`, 0 for `JPY` and
+ * `KRW`, 3 for `BHD`. `undefined` for no code, or one `Intl` cannot read.
+ */
+export function currencyFractionDigits (code: unknown): number | undefined {
+	if (typeof code !== 'string' || !code) return undefined
+	return currencyFacts(code, undefined).digits
+}

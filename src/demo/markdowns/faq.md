@@ -21,7 +21,7 @@ page.
 Field attributes starting with the word `render...` are used as function or field definition for displaying certain
 parts of a UI component. For example, in `Table` view, there is `renderCell` attribute used for customizing how value in
 each cell should be displayed (e.x. `renderCell: "Currency"` will render float numbers as currency with the symbol of
-the meta's `currencyCode`, `$` by default, with two decimal places).
+the meta's `currencyCode`, `$` by default, with as many decimal places as the currency has, two for most).
 
 ## What is `children`?
 
@@ -44,7 +44,8 @@ A meta may also write it as `styles`: the renderer turns a `styles` string into 
 
 ## What style is responsible for `$` or `%` display in table cells?
 
-`renderCell: "Currency"` -> outputs number as currency with the `currencyCode` sign ($ by default).
+`renderCell: "Currency"` -> outputs number as currency with the `currencyCode` sign ($ by default), or as the host's
+`formatMoney` writes it.
 `renderCell: "Percent"` -> outputs number as percent with % sign.
 
 ## How to set custom CSS styles?

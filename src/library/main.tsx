@@ -46,6 +46,9 @@ function Render<Data = unknown> (props: UIRenderProps<Data>): React.ReactElement
                 currency={hostProps.currency}
                 language={hostProps.language}
                 locale={hostProps.locale}
+                formatMoney={hostProps.formatMoney}
+                formatNumber={hostProps.formatNumber}
+                formatDate={hostProps.formatDate}
             >
                 <AppWrapper>
                     <UIRender {...engineProps} />

@@ -478,7 +478,7 @@ export class UIRender extends DocumentInstance {
     render () {
         const {
             childBefore, childAfter, form, embedded, className, style, parent,
-            dateFormat, currency, language, locale,
+            dateFormat, currency, language, locale, formatMoney, formatNumber, formatDate,
         } = this.props
         const { key } = this.state
         const ownTranslate = this.translate
@@ -530,7 +530,10 @@ export class UIRender extends DocumentInstance {
         // so does its popup, whose content is the element it was opened with (`TranslateContext`). None for a
         // document given no `translate`, whose components take the module global, as they did.
         return (
-            <ConfigOverride dateFormat={dateFormat} currency={currency} language={language} locale={locale}>
+            <ConfigOverride
+                dateFormat={dateFormat} currency={currency} language={language} locale={locale}
+                formatMoney={formatMoney} formatNumber={formatNumber} formatDate={formatDate}
+            >
                 {parent ? tree : <TranslateContext.Provider value={ownTranslate}>{tree}</TranslateContext.Provider>}
             </ConfigOverride>
         )

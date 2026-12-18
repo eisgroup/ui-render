@@ -220,7 +220,8 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Renderer configuration (consumer)
 
-Four props configure how values are formatted and how the shell is labelled. They are
+Four props configure how values are formatted and how the shell is labelled, and three more let the host
+format values itself. They are
 published to every component the renderer draws, so a nested `Table` cell honours them
 exactly like a top-level field:
 
@@ -234,11 +235,21 @@ exactly like a top-level field:
 | `currency` | `USD` | published as a CSS class on the renderer's shell (`.app.EUR`), for currency-specific styling |
 | `language` | `en` | published as a CSS class on the renderer's shell (`.app.lang--fr`). Where `locale` names no moment locale you loaded, it names the one a date field's month and day names are in. A change renders again every text the document translated, in the new language (see [Switching language](#switching-language-while-a-document-is-on-the-page)) |
 | `locale` | none: the browser's | the [language tag](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl#locales_argument) numbers are **displayed** in: their decimal and grouping separators. A Java-style `de_DE` is read as `de-DE`. It also names the moment locale a date field's month and day names are in (see [Translating the built-in texts](#translating-the-built-in-texts-consumer)) |
+| `formatMoney` | none: the renderer's own | `(amount, currency, {decimals}) => string`: formats the amounts the `Currency` renderer shows, instead of the renderer. `currency` is the amount's ISO 4217 code, `decimals` what the meta gives, if anything. Pass the formatter the rest of your pages use, so an amount reads the same inside the document and around it |
+| `formatNumber` | none: the renderer's own | `(value, {decimals}) => string`: formats the numbers the `Float`, `Double5` and `Percent` renderers show (`Percent` hands the value times 100 and adds `%`). The renderer's own fades the fraction; your result is shown as it is |
+| `formatDate` | none: `dateFormat` | `(value) => string`: formats a date shown as text, a `render*: "Date"` value and an ISO value in a `Text` node. A date field keeps `dateFormat`, which what the user types is read in |
 
-Each is merged, not replaced: passing only `dateFormat` leaves the others at their defaults.
-`currency` is **not** `meta.currencyCode` — that one selects the currency symbol
-the `Currency` value renderer prints, in either form (`"Currency"` or `{"name": "Currency"}`), and is
-declared in meta rather than passed as a prop.
+Each is merged, not replaced: passing only `dateFormat` leaves the others at their defaults. Keep each
+formatter the same function between renders: a new one renders every value it formats again.
+`currency` is **not** `meta.currencyCode` — that one names the currency of the amounts the `Currency` value
+renderer prints, in either form (`"Currency"` or `{"name": "Currency"}`), and is declared in meta rather than
+passed as a prop. Without `formatMoney`, the renderer prints that currency's symbol as `Intl` writes it in
+`locale` (in English without one) and its minor units as the fraction: `￥1,234,568` for `JPY` in `ja-JP`,
+`¥1,234,568` in `en-US`, `CA$` for `CAD`. `USD`, `EUR` and `GBP` keep `$`, `€` and `£` in every locale. A
+`symbol` or `decimals` the meta gives wins.
+
+> A meta that names no `currencyCode` prints `$`, as it always has. That default is **deprecated**: name
+> the currency of the amounts in the meta.
 
 `locale` is where a host passes its user's number format. With `locale="de-DE"`:
 
@@ -290,16 +301,17 @@ of their own, such as the file name in bold in `FILE_MUST_BE_UNDER`: your transl
 goes.
 
 The validation messages reach `getValidationErrors` as the field shows them, in your language. A
-required field is the exception: it is reported as `<Field Name> is Required`, with the name taken from
-the field's `name`, as before.
+required field is reported as `FIELD_IS_REQUIRED`, `<Field Name> is Required` in English, with the name
+taken from the field's `name`: keep `{field}` in your translation.
 
 A date field's calendar asks for its texts the same way: `TODAY`, and the names a screen reader gives
 its buttons, such as `PREVIOUS_MONTH` and `CHOOSE_A_YEAR`. Its month and day names come from moment
 instead, and so do the month names of a date whose `dateFormat` names the month (`DD MMMM YYYY`). They
 are in the moment locale your `locale` prop names, `de` for `de-DE`, or else the one your `language`
 names, and the calendar's weeks start as that locale starts them. What a user types is read in that
-locale too: a German field takes `15 März 2024`, not `15 Mar 2024`. moment is your dependency, and its
-locale data is yours to load before the document renders:
+locale too: a German field takes `15 März 2024`, not `15 Mar 2024`. In Japanese, Korean and Chinese the
+calendar's heading puts the year before the month, `2026年` before `3月`, as those languages write a date. moment is
+your dependency, and its locale data is yours to load before the document renders:
 
 ```js
 import 'moment/locale/de'

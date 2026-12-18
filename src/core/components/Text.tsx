@@ -22,8 +22,8 @@ export type TextProps = {
     /** Whether to use right to left direction */
     rtl?: boolean
     /**
-     * A string is translated, and an ISO 8601 date string is first formatted with the configured
-     * `dateFormat`. A number renders as its string, with the configured `locale`'s decimal separator,
+     * A string is translated, and an ISO 8601 date string is first formatted with the host's `formatDate`, or
+     * else the configured `dateFormat`. A number renders as its string, with the configured `locale`'s decimal separator,
      * a boolean as the built-in phrase `YES` or `NO` in the language of `translate` (`utils/phrases.ts`),
      * a `PhraseMessage` as its phrase in that language, and an element is cloned with `translate`.
      */
@@ -34,7 +34,7 @@ export type TextProps = {
 }
 
 /** The part of ConfigContext this component reads. */
-type TextConfig = { dateFormat?: string, locale?: string }
+type TextConfig = { dateFormat?: string, locale?: string, formatDate?: (value: unknown) => string }
 
 /**
  * Text View - Pure Component.
@@ -51,7 +51,7 @@ function Text ({
 }: TextProps) {
     // A cast, not a guard: `ConfigContext` has no default value, so outside a provider this destructure
     // throws, as it did in JavaScript. The library root (`AppProvider`) always renders one.
-    const { dateFormat, locale } = useContext(ConfigContext) as TextConfig
+    const { dateFormat, locale, formatDate } = useContext(ConfigContext) as TextConfig
     // Handed none, as the value renderers and the tabs hand none, it takes its document's translator, read from
     // the context, so it renders again when that changes (`TranslateContext`). Until 2026-10-23 it took the
     // module global, the translator of the document constructed last: on a page with two documents, the second
@@ -74,7 +74,8 @@ function Text ({
         // Translated here, and not again below, which translates a string child only.
         component = phrase(translate, children ? 'YES' : 'NO')
     } else if (typeof children === 'string' && ISO_8601_COMPLETE_DATE.test(children)) {
-        component = moment(children).format(dateFormat)
+        // A host's formatter where it gave one, as its pages show a date.
+        component = formatDate ? formatDate(children) : moment(children).format(dateFormat)
     } else {
         // Any other object, a DOM element among them, as it is, and any other string, which is translated below.
         component = children

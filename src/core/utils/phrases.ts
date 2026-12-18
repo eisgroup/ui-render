@@ -48,6 +48,7 @@ export const BUILT_IN_PHRASES = {
 
   // Validation messages, under a field
   END_DATE_CANNOT_BE_LESS_THAN_START_DATE: 'End date cannot be less than start date', // A period's end date, checked by `notWithinRange`, where it is before the start date
+  FIELD_IS_REQUIRED: '{field} is Required', // What a host's `getValidationErrors` is handed for a required field left empty; `{field}` is the field's `name`, its last part, in title case
   INVALID_DATE: 'Invalid date', // A date field left with text that is no date in its format, which it keeps showing
   INVALID_EMAIL_ADDRESS: 'Invalid email address', // A field with `validate: "email"` that holds no email address
   INVALID_URL: 'Invalid URL', // A field with `validate: "url"` that holds no URL with a protocol
@@ -59,6 +60,9 @@ export const BUILT_IN_PHRASES = {
   REQUIRED: 'Required', // A required field left empty
   START_AND_END_DATE_CANNOT_BE_THE_SAME: 'Start date and end date cannot be the same', // A period's two dates, checked by `notWithinRange`, where they are the same
   START_DATE_CANNOT_BE_MORE_THAN_END_DATE: 'Start date cannot be more than end date', // A period's start date, checked by `notWithinRange`, where it is after the end date
+
+  // Forms
+  PLEASE_COMPLETE: 'Please complete:', // The heading of a form's summary of its validation errors, above a line for each field
 
   // Tables
   NEXT_PAGE: 'Next page', // The name a screen reader gives the button to a table's next page
@@ -75,6 +79,7 @@ export const BUILT_IN_PHRASES = {
   POPUP_CONTENT_IS_EMPTY: 'Popup content is empty', // The popup a `popupOpen` opens for a template popup with no `items`
 
   // Uploads
+  CLOSE: 'Close', // The hover text of the button that closes an upload, where it has one
   FILE: 'File', // What an upload takes, where its meta gives no `label` or `fileType`: in its header, and in its drop zone where it takes one file
   FILE_MUST_BE_UNDER: '{file} must be under {size}', // The popup a dropped file larger than an upload's `maxSize` opens; `{file}` is the file's name, `{size}` the limit
   FILE_UPLOAD_FAILED: 'File Upload Failed!', // The title of the popup a dropped file of a type an upload does not take opens

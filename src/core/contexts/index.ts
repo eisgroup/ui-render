@@ -1,6 +1,6 @@
-export { ConfigContext, initialConfigState, useNumberLocale } from './ConfigContext'
+export { ConfigContext, initialConfigState, useNumberLocale, useValueFormatters } from './ConfigContext'
 export { AppContext, initialAppState } from './AppContext'
 export { TableColumnsContext } from './TableColumnsContext'
 export { TranslateContext } from './TranslateContext'
-export type { ConfigState } from './ConfigContext'
+export type { ConfigState, FormatDate, FormatMoney, FormatNumber, NumberFormatOptions, ValueFormatters } from './ConfigContext'
 export type { AppState, PopupState } from './AppContext'

@@ -1,8 +1,9 @@
 import classNames from '../utils/classNames'
 import React from 'react'
-import { useNumberLocale } from '../contexts'
-import { debounce, round, SORT_ORDER } from '../utils'
+import { useNumberLocale, useValueFormatters } from '../contexts'
+import { currencyFractionDigits, currencySymbol, debounce, round, SORT_ORDER } from '../utils'
 import Icon from './Icon'
+import Row from './Row'
 import Text from './Text'
 
 export const noSpellCheck = {
@@ -53,6 +54,9 @@ type FloatValueProps = RenderFloatProps & { value: number | string, decimals?: n
  */
 function FloatValue ({value, decimals, truncated, faded = true, ...options}: FloatValueProps) {
   const locale = useNumberLocale()
+  const {formatNumber} = useValueFormatters()
+  // A host's formatter shows the number as it formats it, with no faded fraction: its pages show it so.
+  if (formatNumber) return <Text {...options}>{formatNumber(Number(value), {decimals})}</Text>
   let fraction = String(value).split('.')[1] || '0' // extract fraction before rounding, because we need fixed length
   // Without `decimals`, to an integer: until 2026-10-06 it was trimmed there, `truncated` or not.
   const shown = truncated ? value : round(value, decimals == null ? 0 : decimals)
@@ -84,6 +88,61 @@ function FloatValue ({value, decimals, truncated, faded = true, ...options}: Flo
  */
 export function renderFloat (value: number | string, decimals?: number, props?: RenderFloatProps) {
   return <FloatValue {...props} value={value} decimals={decimals}/>
+}
+
+/** `renderCurrency`'s own options. The rest are passed to the `Text` of the amount. */
+export type RenderCurrencyProps = RenderFloatProps & {
+  /** The ISO 4217 code of the amount's currency, `JPY` */
+  currencyCode?: unknown
+  /** A symbol the meta gives, shown instead of the currency's */
+  symbol?: unknown
+  /** The fraction digits the meta gives, instead of the currency's minor units */
+  decimals?: number
+  className?: string
+  style?: React.CSSProperties
+}
+
+type CurrencyValueProps = RenderCurrencyProps & { value: number | string }
+
+/**
+ * A money amount: the host's `formatMoney` where it gave one, else the symbol of its currency before the number,
+ * in the configured `locale`. Until 2026-12-18 the symbol was read where the meta was built, with no locale, from
+ * a table of three currencies, and every amount showed 2 fraction digits: `JPY 1,234.00` for a yen amount.
+ */
+function CurrencyValue ({value, currencyCode, symbol, decimals, className, style, ...options}: CurrencyValueProps) {
+  const locale = useNumberLocale()
+  const {formatMoney} = useValueFormatters()
+  const code = typeof currencyCode === 'string' && currencyCode ? currencyCode : undefined
+  if (formatMoney) {
+    // `truncated` and `faded` are the widget's own way to show a number, and no attributes of the `Text`.
+    const {truncated, faded, ...textOptions} = options
+    return (
+      <Row className={className} style={style}>
+        <Text {...textOptions}>{formatMoney(Number(value), code, {decimals})}</Text>
+      </Row>
+    )
+  }
+  // A cast, not a guard: a symbol the meta gives is shown as it is, as before.
+  const shownSymbol = (symbol != null ? symbol : currencySymbol(code, locale) || '$') as React.ReactNode
+  const digits = decimals != null ? decimals : currencyFractionDigits(code)
+  return (
+    <Row className={className} style={style}>
+      <Text className="margin-right-smallest">{shownSymbol}</Text>
+      <FloatValue {...options} value={value} decimals={digits != null ? digits : 2}/>
+    </Row>
+  )
+}
+
+/**
+ * Render a Money Amount with the Symbol of its Currency
+ *
+ * @param {String|Number} value - the amount
+ * @param {*} [props<currencyCode, symbol, decimals>] - its currency's code, a symbol and fraction digits the meta
+ *    gives instead of the currency's, and the options `renderFloat` takes
+ * @return {Object} - React component
+ */
+export function renderCurrency (value: number | string, props?: RenderCurrencyProps) {
+  return <CurrencyValue {...props} value={value}/>
 }
 
 /** One of `renderSort.icon`'s keys: none, ascending or descending. */

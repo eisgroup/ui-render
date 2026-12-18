@@ -225,7 +225,7 @@ one. `language-switch.test.js` pins what follows a switch, and `language-switch-
 A text made where no translator is known is a `PhraseMessage` (`phraseMessage(ID, variables?)`): a validator's
 message, which final-form keeps as the field's error, and a popup's title. A `Text` shows one in the language of its
 `translate`, as it shows a boolean, and `getValidationErrors` is handed its text. A required field is known by the id,
-`REQUIRED`, never by its English. final-form tells a field of a new error by identity, so a validator makes each
+`REQUIRED`, never by its English, and reported to the host as the phrase `FIELD_IS_REQUIRED`, `{field} is Required`. final-form tells a field of a new error by identity, so a validator makes each
 message once and returns that one: a new object for the same message renders the field again.
 
 ### Internal layering and imports
@@ -271,11 +271,16 @@ enumerate it.
 - `ConfigContext` (`src/core/contexts/`) — Provides `dateFormat`, `currency`, `language` and `locale` globally.
   `locale` has no default: what shows numbers reads it through `useNumberLocale`, and without one the
   renderers use the runtime's locale and every other number keeps its point, as before the prop existed.
+  It also carries a host's optional formatters, `formatMoney`, `formatNumber` and `formatDate`, read through
+  `useValueFormatters`: where one is given, the `Currency`, the `Float`/`Double5`/`Percent` renderers and a date
+  shown as text print what it returns, and the renderer's own formatting is the fallback. Without
+  `formatMoney`, `Currency` takes its symbol and minor units from `Intl` in `locale` (`currencySymbol`,
+  `currencyFractionDigits` in `utils/number.ts`); `USD`, `EUR` and `GBP` keep `$`, `€` and `£` in every locale.
 - `AppContext` (`src/core/contexts/`) — The popup state (`setPopupState`), and the `popupRoot` node `AppWrapper` publishes for
   a document's popups to portal into.
 - `AppProvider` (`src/core/providers/`) — Wraps the library export with context providers.
-- `ConfigOverride` (`src/core/providers/`) — Publishes a host's `dateFormat`/`currency`/`language`/`locale` props into `ConfigContext`,
-  each given key merged over the inherited value; `src/library/main.tsx` and the engine's render both use it. A `locale`
+- `ConfigOverride` (`src/core/providers/`) — Publishes a host's `dateFormat`/`currency`/`language`/`locale` props and its three
+  formatters (only a function) into `ConfigContext`, each given key merged over the inherited value; `src/library/main.tsx` and the engine's render both use it. A `locale`
   goes through `numberLocale` (`utils/number.ts`) first, which reads `de_DE` as `de-DE` and drops a value that is no
   language tag, because `Intl` throws on one.
 

@@ -18,7 +18,8 @@ import {
     SIZE_KB,
     withDecimalSeparator,
 } from '../../../utils'
-import { _ } from '../translations'
+// For its registrations: the upload's texts the legacy `_` dictionary serves, which the demo reads.
+import '../translations'
 import { Active } from '../../../utils'
 import type { Translate } from '../../../utils/_envs'
 import { alreadyTranslated, phrase, phraseMessage, phraseParts } from '../../../utils/phrases'
@@ -195,7 +196,7 @@ function Upload (props: UploadProps) {
             {onClose && (
                 <View className="app__view--close" onClick={onClose}>
                     <Text className="app__view--close__icon">{'✕'}</Text>
-                    <TooltipBubble top>{_.CLOSE}</TooltipBubble>
+                    <TooltipBubble top>{phrase(translate, 'CLOSE')}</TooltipBubble>
                 </View>
             )}
             {hasHeader && <h2>{phrase(translate, 'UPLOAD_FILE', { file: named || fileWord() })}</h2>}

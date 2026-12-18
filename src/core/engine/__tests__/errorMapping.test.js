@@ -46,7 +46,8 @@ describe('errorsProcessing', () => {
         })
     })
 
-    it('turns a Required error into a field-specific message', () => {
+    // It was the English `<Field> is Required` until 2026-12-18; a host's translator now has it as a built-in phrase.
+    it('turns a Required error into a field-specific message, the built-in phrase FIELD_IS_REQUIRED', () => {
         const form = makeFormWithErrors({
             ownerName: {
                 name: 'ownerName',
@@ -57,7 +58,10 @@ describe('errorsProcessing', () => {
 
         errorsProcessing(form, {})
 
-        expect(errorsFor(form).ownerName).toBe('Owner Name is Required')
+        expect(errorsFor(form).ownerName).toEqual(phraseMessage('FIELD_IS_REQUIRED', { field: 'Owner Name' }))
+        expect(mapErrorObjectToUIFormat(errorsFor(form), english)).toEqual({ ownerName: { messages: [{ text: 'Owner Name is Required' }] } })
+        const japanese = value => (value === 'ui-render:FIELD_IS_REQUIRED' ? '{field}は必須です' : value)
+        expect(mapErrorObjectToUIFormat(errorsFor(form), japanese)).toEqual({ ownerName: { messages: [{ text: 'Owner Nameは必須です' }] } })
     })
 
     // It compared the English text until 2026-10-23, which a translated message would no longer have matched.
@@ -100,7 +104,7 @@ describe('errorsProcessing', () => {
         })
 
         errorsProcessing(form, { relativePath: 'rows', relativeIndex: 1 })
-        expect(errorsFor(form)['rows[1].startDate']).toBe('Start Date is Required')
+        expect(errorsFor(form)['rows[1].startDate']).toEqual(phraseMessage('FIELD_IS_REQUIRED', { field: 'Start Date' }))
 
         delete fieldState.error
         errorsProcessing(form, { relativePath: 'rows', relativeIndex: 1 })
