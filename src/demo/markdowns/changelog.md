@@ -1,6 +1,14 @@
 ### Table of Contents
 
-### Unreleased
+### v0.36.0
+
+This release lets a host show a document in Japanese, or in any locale, as its other pages show it. Three new
+props, `formatMoney`, `formatNumber` and `formatDate`, hand the widget the host's own formatters. Without them, the
+`Currency` renderer now prints the symbol and minor units of the meta's `currencyCode` as `Intl` writes them in
+`locale`: a yen amount is `￥1,234,568` in `ja-JP`, where it was `JPY 1,234,567.60`. Three more built-in texts can be
+translated, the required-field message `getValidationErrors` is handed among them. A host on 0.35.x has nothing to
+change: the new props are optional, `$`, `€` and `£` print as before, and the peer range and the bundled packages
+are as they were. Check pages that show amounts in other currencies, whose symbols and decimals change.
 
 #### Renderer configuration
 
@@ -12,10 +20,10 @@
   optional, and a value that is not a function is ignored: without one, the renderer formats as before. Keep each
   the same function between renders, since a new one renders every value it formats again.
 - **The `Currency` renderer prints the symbol and minor units of the meta's `currencyCode` as `Intl` writes them in
-  `locale`.** `JPY` printed its code and two decimals: it is `￥1,234,568` in `ja-JP` and `¥1,234,568` in `en-US`, and other
-  codes follow, `CA$` for `CAD`, no decimals for `KRW`, three for `BHD`. Without `locale` the symbol is the English
-  one. `USD`, `EUR` and `GBP` keep `$`, `€` and `£` in every locale, a `symbol` or `decimals` the meta gives still
-  wins, and a code `Intl` does not know prints itself, as before.
+  `locale`.** `JPY` printed its code and two decimals: it is `￥1,234,568` in `ja-JP` and `¥1,234,568` in `en-US`,
+  and other codes follow, `CA$` for `CAD`, no decimals for `KRW`, three for `BHD`. Without `locale` the symbol is the
+  English one. `USD`, `EUR` and `GBP` keep `$`, `€` and `£` in every locale, a `symbol` or `decimals` the meta gives
+  still wins, and a code `Intl` does not know prints itself, as before.
 - **A meta that names no `currencyCode` still prints `$`, and that default is deprecated.** Name the currency of the
   amounts in the meta.
 - **In Japanese, Korean and Chinese a date field's calendar puts the year before the month in its heading**, as
@@ -26,8 +34,8 @@
 - **Three more texts can be translated: `FIELD_IS_REQUIRED`, `PLEASE_COMPLETE` and `CLOSE`.** `getValidationErrors`
   is handed a required field left empty as `FIELD_IS_REQUIRED`, `{field} is Required` in English, so a host's
   translation reaches it: keep `{field}`. A host with no translation sees `<Field Name> is Required`, as before.
-  `PLEASE_COMPLETE` is the heading of a form's summary of its errors, and `CLOSE`
-  the hover text of an upload's close button.
+  `PLEASE_COMPLETE` is the heading of a form's summary of its errors, and `CLOSE` the hover text of an upload's
+  close button.
 
 ### v0.35.1
 
