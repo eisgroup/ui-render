@@ -1,5 +1,34 @@
 ### Table of Contents
 
+### Unreleased
+
+#### Renderer configuration
+
+- **New `formatMoney`, `formatNumber` and `formatDate` props: the host formats values as its other pages do.**
+  `formatMoney(amount, currency, {decimals})` formats the amounts the `Currency` renderer shows, with the ISO 4217
+  code of the meta's `currencyCode`; `formatNumber(value, {decimals})` the numbers of the `Float`, `Double5` and
+  `Percent` renderers, `Percent` handing the value times 100 and adding `%`; `formatDate(value)` a date shown as
+  text, a `render*: "Date"` value and an ISO value in a `Text` node. A date field keeps `dateFormat`. Each is
+  optional, and a value that is not a function is ignored: without one, the renderer formats as before. Keep each
+  the same function between renders, since a new one renders every value it formats again.
+- **The `Currency` renderer prints the symbol and minor units of the meta's `currencyCode` as `Intl` writes them in
+  `locale`.** `JPY` printed its code and two decimals: it is `￥1,234,568` in `ja-JP` and `¥1,234,568` in `en-US`, and other
+  codes follow, `CA$` for `CAD`, no decimals for `KRW`, three for `BHD`. Without `locale` the symbol is the English
+  one. `USD`, `EUR` and `GBP` keep `$`, `€` and `£` in every locale, a `symbol` or `decimals` the meta gives still
+  wins, and a code `Intl` does not know prints itself, as before.
+- **A meta that names no `currencyCode` still prints `$`, and that default is deprecated.** Name the currency of the
+  amounts in the meta.
+- **In Japanese, Korean and Chinese a date field's calendar puts the year before the month in its heading**, as
+  those languages write a date, where it read the month first.
+
+#### Built-in phrases
+
+- **Three more texts can be translated: `FIELD_IS_REQUIRED`, `PLEASE_COMPLETE` and `CLOSE`.** `getValidationErrors`
+  is handed a required field left empty as `FIELD_IS_REQUIRED`, `{field} is Required` in English, so a host's
+  translation reaches it: keep `{field}`. A host with no translation sees `<Field Name> is Required`, as before.
+  `PLEASE_COMPLETE` is the heading of a form's summary of its errors, and `CLOSE`
+  the hover text of an upload's close button.
+
 ### v0.35.1
 
 This patch fixes the forms `useForm` gives to table rows and to blocks that hold the whole document. Such a row

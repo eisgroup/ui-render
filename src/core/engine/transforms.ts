@@ -126,33 +126,17 @@ export function mapProps (data: unknown, mapper: string | Record<string, string>
     return ((debug ? data : toList(data, true)) as unknown[]).map(mapData)
 }
 
-/** Exported for its unit tests: no other module imports it. */
-export function getCurrencySymbol(currencyCode: unknown) {
-    if (!currencyCode) return null
-    switch (currencyCode) {
-        case 'USD':
-            return '$'
-        case 'EUR':
-            return '€'
-        case 'GBP':
-            return '£'
-        default:
-            return null
-    }
-}
-
 /**
- * The symbol a `Currency` renderer prints: a `symbol` its definition gives, or else the symbol of its
- * `currencyCode`, or of the document's, which is the code itself when `getCurrencySymbol` knows none.
- * Every form of the renderer reads it here. Until 2026-10-06 only `{name: 'Currency'}` at the top of a
- * `render*` attribute took the document's currency, the string form and the forms inside `values`
- * printed `$` whatever it was, a `symbol` of the definition's own was replaced, and an unknown code
- * printed none.
+ * What a `Currency` renderer is handed of its currency: a `symbol` its definition gives, and the `currencyCode` of
+ * its definition, or else the document's. The renderer shows the symbol of that code in the configured locale
+ * (`renderCurrency`), so the symbol is not read here, where the meta is built and no locale is known. Every form
+ * of the renderer reads it here. Until 2026-10-06 only `{name: 'Currency'}` at the top of a `render*` attribute
+ * took the document's currency; until 2026-12-18 the symbol was read here, from a table of three currencies.
  */
-function currencySymbolFor (definition: Meta | undefined, instance: TransformConfig['instance']): unknown {
-    if (definition && definition.symbol != null) return definition.symbol
+function currencyOf (definition: Meta | undefined, instance: TransformConfig['instance']): {symbol?: unknown, currencyCode?: unknown} {
     const currencyCode = (definition && definition.currencyCode) || (instance && instance.state && instance.state.currencyCode)
-    return getCurrencySymbol(currencyCode) || currencyCode || undefined
+    // `symbol` is always a key, so that it replaces one the caller's props carry, as the symbol read here did.
+    return {symbol: definition && definition.symbol != null ? definition.symbol : undefined, currencyCode}
 }
 
 /**
@@ -223,7 +207,7 @@ export function metaToProps (this: unknown, meta: Meta, config: TransformConfig)
                 const method = Render.Method!(definition)
                 meta[attribute] = (definition === FIELD.RENDER.CURRENCY && method)
                     ? (value: unknown, index: unknown, props?: Meta, ...rest: unknown[]) =>
-                        method(value, index, {symbol: currencySymbolFor(undefined, instance), ...props}, ...rest)
+                        method(value, index, {...currencyOf(undefined, instance), ...props}, ...rest)
                     : method
             }
             // Below transformation only happens during render
@@ -343,7 +327,7 @@ export function metaToProps (this: unknown, meta: Meta, config: TransformConfig)
                 // Render is a function definition
                 else if (definition.name) {
                     const func = getFunctionFromObject(definition, {...funcConfig, data})
-                    return isFunction(func) ? func.apply(this, [value, index, {...props, ...definition, symbol: currencySymbolFor(definition, instance), data, _data}])
+                    return isFunction(func) ? func.apply(this, [value, index, {...props, ...definition, ...currencyOf(definition, instance), data, _data}])
                       : func
                 }
 
@@ -355,11 +339,11 @@ export function metaToProps (this: unknown, meta: Meta, config: TransformConfig)
                       ? (valueDefinition.view
                           ? Render({...props, ...valueDefinition, data, _data}, index)
                           : getFunctionFromObject(valueDefinition, {...funcConfig, data})
-                            .apply(this, [value, index, {...props, ...valueDefinition, symbol: currencySymbolFor(valueDefinition, instance), data, _data}])
+                            .apply(this, [value, index, {...props, ...valueDefinition, ...currencyOf(valueDefinition, instance), data, _data}])
                       )
                       // Not undefined: the mapper installs `Render.Method`, which resolves every
                       // built-in renderer name.
-                      : Render.Method!(valueDefinition)!.apply(this, [value, index, {symbol: currencySymbolFor(undefined, instance), ...props, data, _data}])
+                      : Render.Method!(valueDefinition)!.apply(this, [value, index, {...currencyOf(undefined, instance), ...props, data, _data}])
                 }
             }
         }

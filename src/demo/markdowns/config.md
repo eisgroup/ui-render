@@ -259,6 +259,9 @@ of the `UIRender` component, not attributes of a `meta.json` node.
 | `currency` | `USD` | published as a CSS class on the renderer's shell — `.app.EUR` — for currency-specific styling |
 | `language` | `en` | published as a CSS class on the renderer's shell — `.app.lang--fr`. A change renders again every text the document translated, in the language `translate` answers in now, without a remount: the form keeps its values and the errors it shows |
 | `locale` | none: the browser's | the language tag (`de-DE`) numbers are **displayed** in, below. A Java-style `de_DE` is read as `de-DE`, and a value that is no language tag as none |
+| `formatMoney` | none: the renderer's own | `(amount, currency, {decimals}) => string`: formats the amounts the `Currency` renderer shows. `currency` is the ISO 4217 code of the meta's `currencyCode`, `decimals` what the meta gives, if anything |
+| `formatNumber` | none: the renderer's own | `(value, {decimals}) => string`: formats the numbers the `Float`, `Double5` and `Percent` renderers show. `Percent` hands the value times 100 and adds `%` |
+| `formatDate` | none: `dateFormat` | `(value) => string`: formats a date shown as text, a `render*: "Date"` value and an ISO value in a `Text` node. A date field keeps `dateFormat` |
 
 They reach every component through `ConfigContext`, so a value inside a nested `Table` cell
 or a `Popup` is formatted the same way as a top-level field. Each key is merged
@@ -270,6 +273,13 @@ independently: passing only `dateFormat` leaves the others at their defaults.
 `PieChart`'s total, an `Upload`'s size limit), takes its decimal separator only: `1234,5`.
 Number inputs take and show a point either way. Without `locale`, numbers show as they did
 before it: the renderers in the browser's locale, every other number with a point.
+
+The three formatters let the host format values as the rest of its pages do: pass each as the same
+function between renders, since a new one renders every value it formats again. Without
+`formatMoney`, the `Currency` renderer prints the symbol `Intl` writes for the meta's `currencyCode`
+in `locale`, and as many decimals as the currency has: `￥1,234,568` for `JPY` in `ja-JP`,
+`¥1,234,568` in `en-US`, `CA$` for `CAD`, three decimals for `BHD`. `USD`, `EUR` and `GBP` keep `$`,
+`€` and `£` in every locale, and a `symbol` or `decimals` the meta gives wins.
 
 > `currency` is **not** `meta.currencyCode`. `currencyCode` is a meta attribute and selects
 > the currency *symbol* the value renderers print; `currency` is a prop and only labels the
@@ -320,8 +330,9 @@ cannot replace the failure it was called to report.
 
 ```js
 {
-  currencyCode: 'USD', // default currency code for displaying currency symbol
-                       // 'USD', 'EUR' and 'GBP' print $, € and £; any other code prints itself
+  currencyCode: 'USD', // the ISO 4217 code of the document's amounts; without one, 'Currency' prints $ (deprecated)
+                       // 'USD', 'EUR' and 'GBP' print $, € and £; any other code prints the symbol Intl writes
+                       // in the renderer's locale (JPY: ¥ or ￥), or the code where Intl has none
                        // Read by every 'Currency' renderer; a { name: 'Currency', symbol } prints its own
 }
 ```

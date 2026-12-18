@@ -9,7 +9,7 @@
 import type { FormApi } from 'final-form'
 import { errorsFor, fixableFieldsOf, touchedFor } from '../state/formRegistry'
 import type { Translate } from '../utils/_envs'
-import { isPhraseMessage, phrase } from '../utils/phrases'
+import { isPhraseMessage, phrase, phraseMessage } from '../utils/phrases'
 import type { RegisteredForm } from '../state/formRegistry'
 import type { MetaNode } from './formData'
 
@@ -53,9 +53,11 @@ export function errorsProcessing(form: FormApi, meta: MetaNode) {
 
     if (error && (touched || rememberedTouched[name])) {
       // A required field's message is known by its id, in any language: it was the English `'Required'` until the
-      // validators' messages became built-in phrases (2026-10-23).
+      // validators' messages became built-in phrases (2026-10-23). It is handed on as the built-in phrase
+      // `FIELD_IS_REQUIRED`, in the language of the reporting document's translator; until 2026-12-18 it was
+      // the English `<Field> is Required` in every language.
       errorsMap[name] = isPhraseMessage(error) && error.phrase === 'REQUIRED'
-        ? convertFieldNameToTitleCaseText(name) + ' is Required'
+        ? phraseMessage('FIELD_IS_REQUIRED', { field: convertFieldNameToTitleCaseText(name) })
         : error
     } else {
       delete errorsMap[name];

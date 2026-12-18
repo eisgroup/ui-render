@@ -17,7 +17,7 @@ import Label from '../components/Label'
 import List from '../components/List'
 import TextDateValue from '../components/TextDateValue'
 import ProgressSteps from '../components/ProgressSteps'
-import { renderFloat } from '../components/renders'
+import { renderCurrency, renderFloat } from '../components/renders'
 import Row from '../components/Row'
 import Space from '../components/Space'
 import Table from '../components/Table'
@@ -787,15 +787,10 @@ const RenderComponent = ({
 Render.Method = function RenderMethod (Name: string) {
     switch (Name) {
         case FIELD.RENDER.CURRENCY:
-            return (val: any, index?: unknown, { id, decimals = 2, symbol = '$', className, style, ...props }: RenderMethodOptions = {}) => {
-                return (isNumeric(val)
-                        ? <Row className={className} style={style}>
-                            <Text className="margin-right-smallest">{symbol}</Text>
-                            {renderFloat(val, decimals, props)}
-                        </Row>
-                        : null
-                )
-            }
+            // The symbol and the fraction digits are those of `currencyCode`, in the configured `locale`, unless the
+            // meta gives its own `symbol` or `decimals` (`renderCurrency`).
+            return (val: any, index?: unknown, { id, ...props }: RenderMethodOptions = {}) =>
+                isNumeric(val) ? renderCurrency(val, props) : null
         case FIELD.RENDER.DOUBLE5:
             return (val: any, index?: unknown, { id, decimals, ...props }: RenderMethodOptions = {}) => isNumeric(val) ? renderFloat(val, 5, props) : null
         case FIELD.RENDER.FLOAT:

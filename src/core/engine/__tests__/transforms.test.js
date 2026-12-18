@@ -1,4 +1,4 @@
-import { mapProps, getCurrencySymbol, relativePathFrom } from '../transforms'
+import { mapProps, relativePathFrom } from '../transforms'
 
 describe('mapProps', () => {
     it('maps object mapper with {index} to string indices', () => {
@@ -27,36 +27,6 @@ describe('mapProps', () => {
         const mapper = { text: 'nonExistent', value: '{index}' }
         const result = mapProps(data, mapper)
         expect(result).toEqual([{ text: { a: 1 }, value: '0' }])
-    })
-})
-
-describe('getCurrencySymbol', () => {
-    it('returns $ for USD', () => {
-        expect(getCurrencySymbol('USD')).toBe('$')
-    })
-
-    it('returns € for EUR', () => {
-        expect(getCurrencySymbol('EUR')).toBe('€')
-    })
-
-    it('returns £ for GBP', () => {
-        expect(getCurrencySymbol('GBP')).toBe('£')
-    })
-
-    it('returns null for unknown currency', () => {
-        expect(getCurrencySymbol('JPY')).toBeNull()
-    })
-
-    it('returns null for empty string', () => {
-        expect(getCurrencySymbol('')).toBeNull()
-    })
-
-    it('returns null for undefined', () => {
-        expect(getCurrencySymbol(undefined)).toBeNull()
-    })
-
-    it('returns null for null', () => {
-        expect(getCurrencySymbol(null)).toBeNull()
     })
 })
 

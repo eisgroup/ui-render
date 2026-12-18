@@ -237,8 +237,8 @@ const VIEW_CURATION = {
  */
 const RENDERER_CURATION = {
     CURRENCY: {
-        summary: 'Number prefixed with a currency symbol, where `decimals` defaults to 2 and `symbol` to `$`.',
-        notes: 'A non-numeric value renders nothing. In every form, the name or `{"name": "Currency"}`, at the top of a `render*` attribute or inside its `values`, it takes the symbol from the root meta\'s `currencyCode`, or from one an object form gives: `$` for `USD`, the default, `€` for `EUR`, `£` for `GBP`, and the code itself for any other. A `symbol` the object form gives wins over both.',
+        summary: 'Number prefixed with the symbol of its currency, with the currency\'s minor units as its fraction.',
+        notes: 'A non-numeric value renders nothing. In every form, the name or `{"name": "Currency"}`, at the top of a `render*` attribute or inside its `values`, it shows the currency of the root meta\'s `currencyCode`, or of one an object form gives: `$` for `USD`, the default, `€` for `EUR`, `£` for `GBP`, and for any other the symbol `Intl` writes in the host\'s `locale` (`￥` for `JPY` in `ja-JP`), or the code itself where `Intl` reads none. Its fraction has the currency\'s minor units (none for `JPY`). A `symbol` or `decimals` the object form gives wins. A host\'s `formatMoney` formats the amount instead.',
     },
     DATE: {
         summary: 'Value formatted as a date.',

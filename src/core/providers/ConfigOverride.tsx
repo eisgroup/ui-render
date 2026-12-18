@@ -1,6 +1,6 @@
 import React from 'react'
 import { ConfigContext, initialConfigState } from '../contexts'
-import type { ConfigState } from '../contexts'
+import type { ConfigState, FormatDate, FormatMoney, FormatNumber } from '../contexts'
 import { numberLocale } from '../utils'
 
 /**
@@ -28,6 +28,9 @@ import { numberLocale } from '../utils'
  * @param {String} [currency] - currency name, used by the application shell as a CSS class
  * @param {String} [language] - language code, used by the application shell as a CSS class
  * @param {String} [locale] - language tag the numbers are shown in, `de-DE`; `de_DE` is read the same
+ * @param {Function} [formatMoney] - a host's formatter of the money amounts the `Currency` renderer shows
+ * @param {Function} [formatNumber] - a host's formatter of the numbers the number renderers show
+ * @param {Function} [formatDate] - a host's formatter of a date shown as text
  * @param {*} children - subtree the configuration applies to
  * @returns {JSX.Element} ConfigContext provider
  */
@@ -36,10 +39,15 @@ export type ConfigOverrideProps = {
     currency?: string
     language?: string
     locale?: string
+    formatMoney?: FormatMoney
+    formatNumber?: FormatNumber
+    formatDate?: FormatDate
     children?: React.ReactNode
 }
 
-export const ConfigOverride = ({dateFormat, currency, language, locale, children}: ConfigOverrideProps) => {
+export const ConfigOverride = ({
+    dateFormat, currency, language, locale, formatMoney, formatNumber, formatDate, children,
+}: ConfigOverrideProps) => {
     // `initialConfigState` is the fallback because `ConfigContext` is created without a
     // default value, so a renderer mounted outside `AppProvider` — which is how the demo
     // and the test harnesses mount it — would otherwise publish `undefined` for everything.
@@ -51,8 +59,12 @@ export const ConfigOverride = ({dateFormat, currency, language, locale, children
         if (language !== undefined) given.language = language
         const tag = numberLocale(locale)
         if (tag !== undefined) given.locale = tag
+        // A formatter that is no function is none, as a `locale` that is no language tag is.
+        if (typeof formatMoney === 'function') given.formatMoney = formatMoney
+        if (typeof formatNumber === 'function') given.formatNumber = formatNumber
+        if (typeof formatDate === 'function') given.formatDate = formatDate
         return {...inherited, ...given}
-    }, [inherited, dateFormat, currency, language, locale])
+    }, [inherited, dateFormat, currency, language, locale, formatMoney, formatNumber, formatDate])
 
     return <ConfigContext.Provider value={value}>{children}</ConfigContext.Provider>
 }

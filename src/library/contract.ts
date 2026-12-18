@@ -23,6 +23,28 @@ export type UIRenderValidationErrors = Record<string, UIRenderValidationError>
 export type UIRenderMethod = (...args: any[]) => unknown
 export type UIRenderTranslate = (value: string) => string
 
+/** What the meta asks of a number a host formats (`formatMoney`, `formatNumber`). */
+export interface UIRenderNumberFormatOptions {
+    /**
+     * The count of fraction digits the meta gives the value (`decimals`), if any. Without it, a money amount
+     * shows the minor units of its currency, and any other number as the host formats it.
+     */
+    decimals?: number
+}
+
+/**
+ * Formats a money amount the `Currency` renderer shows. `currency` is the ISO 4217 code of the amount, the
+ * renderer's `currencyCode` or else the document's, `undefined` when neither gives one. The result is shown as
+ * it is: symbol, grouping and fraction digits included.
+ */
+export type UIRenderFormatMoney = (amount: number, currency: string | undefined, options: UIRenderNumberFormatOptions) => string
+
+/** Formats a number the `Float`, `Double5` and `Percent` renderers show; `Percent` hands the value times 100. */
+export type UIRenderFormatNumber = (value: number, options: UIRenderNumberFormatOptions) => string
+
+/** Formats a date shown as text: a `Date` renderer's value, or a full ISO date string a `Text` shows. */
+export type UIRenderFormatDate = (value: unknown) => string
+
 /**
  * The id of a text the widget writes itself, such as the `Total` under a pie chart's total, a select's
  * `Select` or a field's `Required`. The host's `translate` is asked for each as `ui-render:<id>`. Where it
@@ -30,16 +52,16 @@ export type UIRenderTranslate = (value: string) => string
  * English text. `docs/BUILT-IN-PHRASES.md` lists each id with its English text.
  */
 export type UIRenderPhraseId =
-    'CALENDAR_OK' | 'CHOOSE_A_DECADE' | 'CHOOSE_A_MONTH' | 'CHOOSE_A_YEAR' | 'DOWNLOAD_FAILED' |
-    'END_DATE_CANNOT_BE_LESS_THAN_START_DATE' | 'ERROR' | 'FILE' | 'FILES' | 'FILE_MUST_BE_UNDER' |
-    'FILE_UPLOAD_FAILED' | 'INVALID_DATE' | 'INVALID_EMAIL_ADDRESS' | 'INVALID_URL' | 'LAST_YEAR' |
-    'MAXIMUM_FILE_SIZE_EXCEEDED' | 'MUST_BE_LESS_THAN_CHARACTERS' | 'MUST_BE_MAXIMUM' | 'MUST_BE_MINIMUM' |
-    'NEXT_MONTH' | 'NEXT_PAGE' | 'NEXT_YEAR' | 'NO' | 'NOW' | 'OFF' | 'OK' | 'ON' | 'PAGE' | 'PAGINATION' |
-    'PASSWORD_IS_TOO_WEAK' | 'PERIODS_CANNOT_OVERLAP' | 'POPUP' | 'POPUP_CONTENT_IS_EMPTY' | 'PREVIOUS_MONTH' |
-    'PREVIOUS_PAGE' | 'REQUIRED' | 'SELECT' | 'SELECT_NAME' | 'SELECT_OR_DROP' | 'SLIDER_MAXIMUM' |
-    'SLIDER_MINIMUM' | 'START_AND_END_DATE_CANNOT_BE_THE_SAME' | 'START_DATE_CANNOT_BE_MORE_THAN_END_DATE' |
-    'SYNCING' | 'TABLE_HAS_NO_DATA' | 'TODAY' | 'TOTAL' | 'UPLOAD_FILE' | 'UPLOAD_FILES_ONLY' |
-    'UPLOAD_LABEL_FILE' | 'WEEK' | 'YES'
+    'CALENDAR_OK' | 'CHOOSE_A_DECADE' | 'CHOOSE_A_MONTH' | 'CHOOSE_A_YEAR' | 'CLOSE' | 'DOWNLOAD_FAILED' |
+    'END_DATE_CANNOT_BE_LESS_THAN_START_DATE' | 'ERROR' | 'FIELD_IS_REQUIRED' | 'FILE' | 'FILES' |
+    'FILE_MUST_BE_UNDER' | 'FILE_UPLOAD_FAILED' | 'INVALID_DATE' | 'INVALID_EMAIL_ADDRESS' | 'INVALID_URL' |
+    'LAST_YEAR' | 'MAXIMUM_FILE_SIZE_EXCEEDED' | 'MUST_BE_LESS_THAN_CHARACTERS' | 'MUST_BE_MAXIMUM' |
+    'MUST_BE_MINIMUM' | 'NEXT_MONTH' | 'NEXT_PAGE' | 'NEXT_YEAR' | 'NO' | 'NOW' | 'OFF' | 'OK' | 'ON' | 'PAGE' |
+    'PAGINATION' | 'PASSWORD_IS_TOO_WEAK' | 'PERIODS_CANNOT_OVERLAP' | 'PLEASE_COMPLETE' | 'POPUP' |
+    'POPUP_CONTENT_IS_EMPTY' | 'PREVIOUS_MONTH' | 'PREVIOUS_PAGE' | 'REQUIRED' | 'SELECT' | 'SELECT_NAME' |
+    'SELECT_OR_DROP' | 'SLIDER_MAXIMUM' | 'SLIDER_MINIMUM' | 'START_AND_END_DATE_CANNOT_BE_THE_SAME' |
+    'START_DATE_CANNOT_BE_MORE_THAN_END_DATE' | 'SYNCING' | 'TABLE_HAS_NO_DATA' | 'TODAY' | 'TOTAL' |
+    'UPLOAD_FILE' | 'UPLOAD_FILES_ONLY' | 'UPLOAD_LABEL_FILE' | 'WEEK' | 'YES'
 
 /** One finding from the dev-mode meta contract check enabled by `validateMeta`. */
 export interface UIRenderMetaProblem {
@@ -278,8 +300,8 @@ export interface UIRenderProps<Data = unknown> {
     /**
      * Called with each field's validation error once the user has left the field. A message the widget writes
      * itself is in the language of `translate`, as the field shows it, and is handed again after a switch of
-     * `language` or `translate`. A required field's is the exception: it reads `<Field Name> is Required`, the
-     * name made from the field's `name`, in any language.
+     * `language` or `translate`. A required field's is the built-in phrase `FIELD_IS_REQUIRED`,
+     * `<Field Name> is Required` in English, the name made from the field's `name`.
      */
     getValidationErrors?(errors: UIRenderValidationErrors): void
     methods?: Record<string, UIRenderMethod>
@@ -327,6 +349,25 @@ export interface UIRenderProps<Data = unknown> {
      * `language` names is used, and then English, not moment's global locale.
      */
     locale?: string
+    /**
+     * Formats the money amounts the `Currency` renderer shows, instead of the widget: a host passes the
+     * formatter the rest of its pages use, so an amount reads the same inside the document and around it.
+     * Without it, the widget shows the symbol and the minor units of the amount's currency in `locale`.
+     * Keep it the same function between renders: a new one renders every amount again.
+     */
+    formatMoney?: UIRenderFormatMoney
+    /**
+     * Formats the numbers the `Float`, `Double5` and `Percent` renderers show, instead of the widget. The
+     * widget's own fades the fraction; a host's result is shown as it is. Keep it the same function between
+     * renders.
+     */
+    formatNumber?: UIRenderFormatNumber
+    /**
+     * Formats a date the widget shows as text, instead of `dateFormat`: a `Date` renderer's value, and a full
+     * ISO date string a `Text` shows. A renderer given its own `dateFormat` keeps it, and a date field keeps
+     * `dateFormat`, which what the user types is read in. Keep it the same function between renders.
+     */
+    formatDate?: UIRenderFormatDate
     /**
      * Called with a report whenever one node's subtree fails to render, instead of the
      * failure taking the document down. The library logs the same report itself, so this

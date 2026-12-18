@@ -7,23 +7,17 @@ import { isRequired } from '../../components/inputs/validationRules'
 import Text from '../../components/Text'
 import TooltipBubble from '../../components/TooltipBubble'
 import View from '../../components/View'
-import { Active, debounce, isEqualJSON, l, localiseTranslation, toJSON } from '../../utils'
+import { Active, debounce, isEqualJSON, toJSON } from '../../utils'
 import type { Debounced } from '../../utils/function'
 import { hasObjectValue, objChanges, set } from '../../utils/object'
-import { _ } from '../../utils/translations'
 import { baselineOf, clearErrorsFor, clearTouchedFor, formsStorage, hasBaseline, setBaseline, tellTreeValues, touchedFor } from '../../state/formRegistry'
 import arrayMutators from 'final-form-arrays'
 import { createBatchedForm } from './batchedForm'
 import { useFixableField } from './useFixableField'
+import { phraseMessage } from '../../utils/phrases'
 
-// The header of `validationErrors`, registered beside its one reader, as the components register
-// theirs. It used to live in `form/translations.js`, which nothing imported, so the header read
-// 'Untranslated' for as long as the getter existed.
-localiseTranslation({
-  PLEASE_COMPLETE_: {
-    [l.ENGLISH]: 'Please complete:',
-  },
-})
+/** The heading of `validationErrors`: one message, so the `Text` that shows it is handed the same one each time. */
+const PLEASE_COMPLETE = phraseMessage('PLEASE_COMPLETE')
 
 /** A form's values, as final-form holds them. */
 type Values = Record<string, any>
@@ -789,7 +783,8 @@ export function withFormSetup (Class: any, {fieldValues, registeredFieldValues, 
       }
       return (
         <View className="padding-h-smaller">
-          <Text className="margin-v-small bold">{_.PLEASE_COMPLETE_}</Text>
+          {/* The built-in phrase, in the language of the document's translator, which the `Text` reads. */}
+          <Text className="margin-v-small bold">{PLEASE_COMPLETE}</Text>
           {messages}
         </View>
       )

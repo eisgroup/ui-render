@@ -293,10 +293,11 @@ describe('UIRender dynamic action and data-integrity contracts', () => {
         expect(screen.queryByText('$')).not.toBeInTheDocument()
     })
 
-    it('prints the document\'s currency in every form of `Currency`, an unknown code as itself, and a `symbol` of its own', () => {
+    it('prints the document\'s currency in every form of `Currency`, a code `Intl` cannot read as itself, and a `symbol` of its own', () => {
         // Only `{name: 'Currency'}` at the top of a `render*` attribute took the document's currency: the
         // string form and both forms inside `values` printed `$` whatever `currencyCode` was, an unknown
         // code printed no symbol at all, and a definition's own `symbol` was replaced by the code's.
+        // Until 2026-12-18 any code but USD, EUR and GBP printed as itself, `JPY`: now `Intl` names its symbol.
         const data = { amount: 12.5 }
         const label = renderLabel => ({ view: 'Text', children: { name: 'amount' }, renderLabel })
         const meta = currencyCode => ({
@@ -316,7 +317,9 @@ describe('UIRender dynamic action and data-integrity contracts', () => {
         const view = mount('EUR')
         expect(symbols(view.container)).toEqual(['€', '€', '€', 'CHF', '€'])
         view.rerender(<AppProvider><UIRender meta={meta('JPY')} data={data} initialValues={data} /></AppProvider>)
-        expect(symbols(view.container)).toEqual(['JPY', 'JPY', 'JPY', 'CHF', 'JPY'])
+        expect(symbols(view.container)).toEqual(['¥', '¥', '¥', 'CHF', '¥'])
+        view.rerender(<AppProvider><UIRender meta={meta('US')} data={data} initialValues={data} /></AppProvider>)
+        expect(symbols(view.container)).toEqual(['US', 'US', 'US', 'CHF', 'US'])
         view.unmount()
         expect(symbols(mount(undefined).container)).toEqual(['$', '$', '$', 'CHF', '$'])
     })

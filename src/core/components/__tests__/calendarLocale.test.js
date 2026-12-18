@@ -146,3 +146,20 @@ describe('the locale of a date field\'s calendar', () => {
         expect(second).toEqual({ ...enUs, locale: 'de' })
     })
 })
+
+describe('the heading of a date field\'s calendar (2026-12-18)', () => {
+    it.each([
+        ['Japanese', 'ja', 'YYYY年'],
+        ['Korean', 'ko', 'YYYY년'],
+        ['Chinese, by the language of the moment locale', 'zh-cn', 'YYYY年'],
+    ])('names the year before the month in %s', (_, dateLocale, yearFormat) => {
+        const [locale] = localesOver({ translate: echo, dateLocale })
+        expect(locale).toEqual({ ...enUs, locale: dateLocale, yearFormat, monthBeforeYear: false })
+    })
+
+    it('names the month first, as rc-picker\'s English locale does, in any other language', () => {
+        const [locale] = localesOver({ translate: echo, dateLocale: 'de' })
+        expect(locale.yearFormat).toBe(enUs.yearFormat)
+        expect(locale.monthBeforeYear).toBe(enUs.monthBeforeYear)
+    })
+})
